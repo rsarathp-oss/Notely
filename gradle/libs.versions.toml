@@ -17,7 +17,12 @@ lifecycle = "2.8.7"
 navigation = "2.8.9"
 turbine = "1.2.0"
 mockk = "1.13.13"
-
+robolectric = "4.16.1"
+androidxTestCore = "1.7.0"
+room3CommonJvm = "3.0.3"
+room3Runtime = "3.0.3"
+coreKtxVersion = "1.7.0"
+room3ExternalAntlr = "3.0.3"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -63,6 +68,15 @@ junit = { group = "junit", name = "junit", version.ref = "junit" }
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
 mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
 
+kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
+robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
+androidx-test-core = { group = "androidx.test", name = "core-ktx", version.ref = "androidxTestCore" }
+androidx-room3-common-jvm = { group = "androidx.room3", name = "room3-common-jvm", version.ref = "room3CommonJvm" }
+androidx-room3-runtime = { group = "androidx.room3", name = "room3-runtime", version.ref = "room3Runtime" }
+core-ktx = { group = "androidx.test", name = "core-ktx", version.ref = "coreKtxVersion" }
+androidx-room3-external-antlr = { group = "androidx.room3", name = "room3-external-antlr", version.ref = "room3ExternalAntlr" }
+
+
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
@@ -76,3 +90,5 @@ hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 notely-android-library = { id = "notely.android.library", version = "unspecified" }
 notely-android-compose = { id = "notely.android.compose", version = "unspecified" }
 notely-android-hilt = { id = "notely.android.hilt", version = "unspecified" }
+
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
