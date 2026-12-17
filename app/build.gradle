@@ -57,7 +57,7 @@ dependencies {
     implementation libs.androidx.room3.external.antlr
     ksp(libs.hilt.compiler)
     implementation(libs.hilt.navigation.compose)
-
+    implementation(libs.squareup.javapoet)
     testImplementation libs.junit
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)

@@ -1,0 +1,98 @@
+package com.example.notely.feature.editor
+
+import androidx.lifecycle.SavedStateHandle
+import app.cash.turbine.test
+import com.notely.core.domain.usecase.DeleteNoteUseCase
+import com.notely.core.domain.usecase.GetNoteUseCase
+import com.notely.core.domain.usecase.SaveNoteUseCase
+import com.notely.core.model.Note
+import com.notely.core.testing.FakeNoteRepository
+import com.notely.core.testing.MainDispatcherRule
+import com.notely.feature.editor.navigation.NOTE_ID_ARG
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import java.time.Instant
+
+class EditorViewModelTest {
+    @get:Rule val mainDispatcherRule = MainDispatcherRule()
+
+    private val repo = FakeNoteRepository()
+
+    private fun viewModel(noteId: String? = null) = EditorViewModel(
+        savedStateHandle = SavedStateHandle(if (noteId == null) emptyMap() else mapOf(NOTE_ID_ARG to noteId)),
+        getNote = GetNoteUseCase(repo),
+        saveNote = SaveNoteUseCase(repo),
+        deleteNote = DeleteNoteUseCase(repo),
+    )
+
+    @Test
+    fun newNote_startsEmpty_andIsNew() {
+        val state = viewModel().uiState.value
+        assertTrue(state.isNewNote)
+        assertEquals("", state.title)
+    }
+
+    @Test
+    fun existingNote_loadsIntoState() = runTest {
+        repo.upsert(Note("1", "Title", "Body", Instant.EPOCH, isPinned = true))
+
+        val state = viewModel("1").uiState.value
+
+        assertFalse(state.isNewNote)
+        assertEquals("Title", state.title)
+        assertTrue(state.isPinned)
+        assertFalse(state.isLoading)
+    }
+
+    @Test
+    fun save_withText_savesAndNavigatesBack() = runTest {
+        val vm = viewModel()
+        vm.onTitleChange("Hello")
+
+        vm.events.test {
+            vm.onSaveClick()
+            assertEquals(EditorEvent.NavigateBack, awaitItem())
+        }
+        assertEquals("Hello", repo.observeNotes().first().single().title)
+    }
+
+    @Test
+    fun save_whenEmpty_showsMessage_andDoesNotNavigate() = runTest {
+        val vm = viewModel()
+
+        vm.events.test {
+            vm.onSaveClick()
+            assertTrue(awaitItem() is EditorEvent.ShowMessage)
+            expectNoEvents()
+        }
+        assertTrue(repo.observeNotes().first().isEmpty())
+    }
+
+    @Test
+    fun delete_requiresConfirmation_thenRemovesNote() = runTest {
+        repo.upsert(Note("1", "T", "B", Instant.EPOCH))
+        val vm = viewModel("1")
+
+        vm.onDeleteClick()
+        assertTrue(vm.uiState.value.showDeleteDialog)
+
+        vm.events.test {
+            vm.onDeleteConfirm()
+            assertEquals(EditorEvent.NavigateBack, awaitItem())
+        }
+        assertNull(repo.getNote("1"))
+    }
+
+    @Test
+    fun missingNote_emitsMessageThenNavigatesBack() = runTest {
+        val vm = viewModel("does-not-exist")
+
+        vm.events.test {
+            assertTrue(awaitItem() is EditorEvent.ShowMessage)
+            assertEquals(EditorEvent.NavigateBack, awaitItem())
+        }
+    }
+}

@@ -13,21 +13,23 @@ import kotlinx.coroutines.flow.map
 import java.time.Clock
 import javax.inject.Inject
 
-
-
 internal class NoteRepositoryImpl
+@RequiresApi(Build.VERSION_CODES.O)
 @Inject constructor(
     private val dao: NoteDao,
     private val clock: Clock,
 ) : NoteRepository {
 
+    @RequiresApi(Build.VERSION_CODES.O)
     override fun observeNotes(): Flow<List<Note>> =
         dao.observeAll().map { list -> list.map(NoteEntity::toModel) }
 
 
+    @RequiresApi(Build.VERSION_CODES.O)
     override suspend fun getNote(id: String): Note? = dao.getById(id)?.toModel()
 
 
+    @RequiresApi(Build.VERSION_CODES.O)
     override suspend fun upsert(note: Note) {
         dao.upsert(note.copy(updatedAt = clock.instant()).toEntity())
     }
